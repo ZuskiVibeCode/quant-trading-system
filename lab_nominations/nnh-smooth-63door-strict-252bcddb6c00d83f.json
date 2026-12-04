@@ -1,0 +1,103 @@
+{
+ "schema": 1,
+ "kind": "lab_nomination",
+ "spec_id": "nnh-smooth-63door-strict",
+ "spec_hash": "252bcddb6c00d83f",
+ "author_bot": "momo",
+ "nominated_at": "2026-12-01T15:39:02+00:00",
+ "git_commit": "56e3372a0a03cba15177112afa2ea0f2c05121ea",
+ "frozen_trials": {
+  "window": "discovery",
+  "n_trials": 532,
+  "n_records": 1124,
+  "sharpe_variance": 0.22304926460011062
+ },
+ "discovery": {
+  "passed": true,
+  "complete": true,
+  "sharpe": 1.303704861429782,
+  "cagr": 0.23641382383167509,
+  "checks": {
+   "nudges": "pass",
+   "sectors": "pass",
+   "cap_buckets": "pass",
+   "selloffs": "pass",
+   "single_stock": "pass"
+  },
+  "robust_report": "20261201T153854395727Z-momo-252bcddb6c00d83f.json",
+  "vs_benchmarks": {
+   "SPY": {
+    "sharpe_diff": 0.30564524396166937,
+    "excess_cagr": 0.06324058765668061
+   },
+   "equal_weight": {
+    "sharpe_diff": 0.44906893103639034,
+    "excess_cagr": 0.06946796303684244
+   }
+  }
+ },
+ "spec": {
+  "id": "nnh-smooth-63door-strict",
+  "author_bot": "momo",
+  "description": "20 slots at 5%. While net new highs are positive, hold names above the 200-day with OBV126 > 0.05 whose 126-day OR 63-day return over volatility exceeds 1.5 (the 63-day door needs a ratio 0.5 higher and OBV63 > 0.1) (annualized-style scaling), smoothest first. Exit when both ratios fall under 0.5, the 200-day breaks, or net new highs fall under -5%.",
+  "universe": "broad",
+  "indicators": {
+   "mom": {
+    "fn": "roc",
+    "length": 126
+   },
+   "rv": {
+    "fn": "realized_vol",
+    "length": 126
+   },
+   "m63": {
+    "fn": "roc",
+    "length": 63
+   },
+   "rv63": {
+    "fn": "realized_vol",
+    "length": 63
+   },
+   "ob": {
+    "fn": "obv_trend",
+    "length": 126
+   },
+   "ob63": {
+    "fn": "obv_trend",
+    "length": 63
+   },
+   "trend": {
+    "fn": "sma",
+    "length": 200
+   },
+   "nnh": {
+    "fn": "net_new_highs"
+   }
+  },
+  "params": {
+   "enter": {
+    "value": 1.5,
+    "min": 1.0,
+    "max": 2.5
+   },
+   "leave": {
+    "value": 0.5,
+    "min": 0.0,
+    "max": 1.0
+   },
+   "out": {
+    "value": -0.05,
+    "min": -0.15,
+    "max": 0.0
+   }
+  },
+  "entry": "(mom / (rv * 11.22) > enter or (m63 / (rv63 * 7.94) > enter + 0.5 and ob63 > 0.1)) and ob > 0.05 and close > trend and nnh > 0",
+  "exit": "(mom / (rv * 11.22) < leave and m63 / (rv63 * 7.94) < leave) or close < trend or nnh < out",
+  "rank": "max(mom / rv, m63 / rv63 * 1.41)",
+  "sizing": {
+   "method": "equal_weight",
+   "max_positions": 20,
+   "max_weight": 0.05
+  }
+ }
+}
